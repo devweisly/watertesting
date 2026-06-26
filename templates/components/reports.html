@@ -1,0 +1,100 @@
+      <!-- ════════════════════════════════════════════════════
+           PAGE: REPORTS — replaces the old History section.
+           Generate daily / monthly / yearly reports with preview
+           and PDF download, plus the full historical logs.
+           All timestamps are Philippine Standard Time (UTC+8).
+      ════════════════════════════════════════════════════ -->
+      <section id="reportsSection" class="page">
+
+        <!-- ── Report Generator ── -->
+        <div class="history-panel" style="margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+            <h2 style="margin:0;">Reports
+              <span id="reportsSubmeterBadge" class="chart-submeter-badge">Submeter A</span>
+            </h2>
+            <button class="btn-sm btn-sm-ghost" onclick="showDashPage('dashMain');setSidebarActiveById()">Back to Dashboard</button>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:18px;">
+            Generate consumption reports filtered by date, month, or year.
+            All times are in Philippine Standard Time (UTC+8).
+          </p>
+
+          <!-- Filter row. Report type (Daily/Monthly/Yearly) is chosen from
+               the sidebar; the hidden <select id="rpgMode"> below carries that
+               choice to the existing JS. Only the matching date input shows. -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;">
+            <select id="rpgMode" onchange="rpgModeChanged()" style="display:none;">
+              <option value="daily" selected>Daily</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+            <div style="min-width:170px;" id="rpgDateWrap">
+              <label for="rpgDate" style="margin-top:0;">Date</label>
+              <input type="date" id="rpgDate" style="margin:0;"/>
+            </div>
+            <div style="min-width:170px;display:none;" id="rpgMonthWrap">
+              <label for="rpgMonth" style="margin-top:0;">Month</label>
+              <input type="month" id="rpgMonth" style="margin:0;"/>
+            </div>
+            <div style="min-width:130px;display:none;" id="rpgYearWrap">
+              <label for="rpgYear" style="margin-top:0;">Year</label>
+              <select id="rpgYear"
+                style="width:100%;padding:12px 14px;background:var(--bg);color:var(--text);
+                       border:1px solid var(--card-border);border-radius:8px;font-size:15px;
+                       font-family:var(--font-mono);"></select>
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button id="rpgPreviewBtn" onclick="rpgPreviewReport()"
+              style="padding:12px 22px;background:var(--cyan-dim);color:var(--cyan);
+                     border:1.5px solid var(--cyan);border-radius:9px;font-size:14px;
+                     font-weight:700;cursor:pointer;transition:all .2s;">
+              Preview Report
+            </button>
+            <button id="rpgDownloadBtn" onclick="rpgDownloadPDF()"
+              style="padding:12px 22px;background:var(--green-dim);color:var(--green);
+                     border:1.5px solid var(--green);border-radius:9px;font-size:14px;
+                     font-weight:700;cursor:pointer;transition:all .2s;">
+              Download PDF
+            </button>
+          </div>
+          <div id="rpgMsg" style="margin-top:12px;font-size:13px;font-family:var(--font-mono);"></div>
+
+          <!-- Inline PDF preview -->
+          <div id="rpgPreviewWrap" style="display:none;margin-top:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-size:13px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.6px;">Report Preview</span>
+              <button class="btn-sm btn-sm-ghost" onclick="rpgClosePreview()">Close Preview</button>
+            </div>
+            <iframe id="rpgPreviewFrame" src="" style="width:100%;height:62vh;border:1px solid var(--card-border);border-radius:10px;background:#fff;"></iframe>
+          </div>
+        </div>
+
+        <!-- ── Historical Logs (merged from the old History page) ── -->
+        <div class="history-panel">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+            <h2 style="margin:0;">Historical Logs</h2>
+            <select id="historySubmeterFilter" style="display:none;">
+              <option value="all" selected>All Submeters</option>
+            </select>
+          </div>
+
+          <!-- Month list -->
+          <div id="historyMonthView">
+            <p id="historyEmpty" style="color:var(--text-muted);font-size:14px;padding:20px 0;text-align:center;display:none;">No history yet.</p>
+            <ul id="historyMonthList" style="list-style:none;padding:0;margin:0;"></ul>
+          </div>
+
+          <!-- Day drill-down -->
+          <div id="historyDayView" style="display:none;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <button class="btn-sm btn-sm-ghost" onclick="closeHistoryDayView()">Back to Months</button>
+              <span id="historyDayTitle" style="font-size:15px;font-weight:600;color:var(--text-primary,var(--text));"></span>
+            </div>
+            <div id="historyDaySummary" style="background:var(--bg-card,var(--card));border:1px solid var(--border,var(--card-border));border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:14px;color:var(--text-muted);"></div>
+            <ul id="historyDayList" style="list-style:none;padding:0;margin:0;"></ul>
+          </div>
+        </div>
+      </section>

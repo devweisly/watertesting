@@ -1,0 +1,111 @@
+<!-- ════════════════════════════════════════════════════════════════
+     PAGE: LOGIN — Single centered glassmorphism card on an animated
+     water-themed background. (Left branding panel removed.)
+════════════════════════════════════════════════════════════════ -->
+<div id="loginPage" class="app-page active">
+  <div class="login2 login2-centered">
+
+    <!-- Animated background: gradient + waves + glowing orbs + particles -->
+    <div class="login2-bg" aria-hidden="true">
+      <span class="l2-orb l2-orb-1"></span>
+      <span class="l2-orb l2-orb-2"></span>
+      <span class="l2-orb l2-orb-3"></span>
+      <span class="l2-particle" style="--px:12%;--d:14s;--delay:0s;"></span>
+      <span class="l2-particle" style="--px:28%;--d:18s;--delay:-3s;"></span>
+      <span class="l2-particle" style="--px:46%;--d:16s;--delay:-7s;"></span>
+      <span class="l2-particle" style="--px:63%;--d:20s;--delay:-2s;"></span>
+      <span class="l2-particle" style="--px:79%;--d:15s;--delay:-9s;"></span>
+      <span class="l2-particle" style="--px:91%;--d:19s;--delay:-5s;"></span>
+      <svg class="l2-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+        <path class="l2-wave l2-wave-a" d="M0,160 C240,220 480,100 720,140 C960,180 1200,260 1440,180 L1440,320 L0,320 Z"/>
+        <path class="l2-wave l2-wave-b" d="M0,200 C260,140 520,240 780,200 C1040,160 1240,220 1440,200 L1440,320 L0,320 Z"/>
+      </svg>
+    </div>
+
+    <!-- Top bar: theme picker + clock -->
+    <header class="login2-topbar">
+      <div class="theme-picker theme-picker-on-glass" id="authThemePicker">
+        <button class="theme-picker-btn" onclick="toggleThemePicker(event)"
+                title="Theme: Light, Dark, or Auto" aria-haspopup="true" aria-expanded="false">
+          <svg class="tp-icon tp-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/></svg>
+          <svg class="tp-icon tp-icon-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="tp-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="theme-picker-menu" role="menu">
+          <button data-theme-choice="light" onclick="setThemeMode('light')" role="menuitem">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
+            <span>Light</span>
+            <svg class="tp-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+          </button>
+          <button data-theme-choice="dark" onclick="setThemeMode('dark')" role="menuitem">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <span>Dark</span>
+            <svg class="tp-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+          </button>
+          <button data-theme-choice="auto" onclick="setThemeMode('auto')" role="menuitem">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+            <span>Auto</span>
+            <svg class="tp-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="auth-clock-badge" id="loginClock">--:--:--</div>
+    </header>
+
+    <!-- ── Centered glass login card ── -->
+    <section class="login2-form login2-form-centered">
+      <div class="login2-card">
+        <div class="login2-card-head">
+          <img src="/static/img/logo-badge.svg" alt="Water Monitoring" class="login2-card-logo"/>
+          <h2 class="login2-card-title">Water Monitoring System</h2>
+          <p class="login2-card-sub">Sign in to access your dashboard.</p>
+        </div>
+
+        <label for="loginUser" class="l2-label">Username</label>
+        <div class="l2-input-wrap">
+          <svg class="l2-input-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+          </svg>
+          <input type="text" id="loginUser" placeholder="Enter your username" autocomplete="username"/>
+        </div>
+
+        <label for="loginPass" class="l2-label">Password</label>
+        <div class="l2-input-wrap">
+          <svg class="l2-input-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="10.5" width="16" height="10" rx="2.2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>
+          </svg>
+          <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password"/>
+          <button type="button" class="l2-eye" onclick="togglePw('loginPass',this)" aria-label="Show password">
+            <svg class="l2-eye-show" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="l2-eye-hide" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M3 3l18 18"/><path d="M10.6 5.2A10.4 10.4 0 0 1 12 5c7 0 10.5 7 10.5 7a18 18 0 0 1-3.1 4.1M6.1 6.1A18 18 0 0 0 1.5 12S5 19 12 19a10 10 0 0 0 4-0.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+          </button>
+        </div>
+
+        <div class="l2-row">
+          <label class="l2-check">
+            <input type="checkbox" id="loginRemember"/>
+            <span class="l2-check-box"></span>
+            <span class="l2-check-lbl">Remember me</span>
+          </label>
+          <button class="l2-forgot" onclick="showPage('forgotPasswordPage')">Forgot password?</button>
+        </div>
+
+        <button class="l2-submit" onclick="handleLogin()">
+          <span>Sign in</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+
+        <div class="auth-error" id="loginError">Invalid username or password.</div>
+        <div class="pending-notice" id="pendingNotice">
+          <p>Your account is pending admin approval.<br>Please wait or contact your administrator.</p>
+        </div>
+        <div class="spinner" id="loginSpinner"><div></div><div></div><div></div></div>
+
+        <div class="login2-foot">
+          <span>Don't have an account?</span>
+          <button class="l2-register" onclick="showPage('registerPage')">Request access</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

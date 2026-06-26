@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Water Monitoring">
+  <defs>
+    <linearGradient id="wbDrop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"  stop-color="#5FE3DE"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2C7BE5"/>
+    </linearGradient>
+    <linearGradient id="wbWave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"  stop-color="#5FE3DE"/>
+      <stop offset="100%" stop-color="#27BCFD"/>
+    </linearGradient>
+    <radialGradient id="wbGlow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%"  stop-color="rgba(95,227,222,0.35)"/>
+      <stop offset="100%" stop-color="rgba(95,227,222,0)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft glow halo -->
+  <circle cx="80" cy="74" r="74" fill="url(#wbGlow)"/>
+
+  <!-- Large water droplet -->
+  <path d="M80 20 C80 20 44 58 44 88 a36 36 0 0 0 72 0 C116 58 80 20 80 20 Z"
+        fill="url(#wbDrop)"/>
+  <!-- inner highlight -->
+  <path d="M80 38 C66 58 60 76 66 96 C72 76 82 62 96 52 C91 47 85 42 80 38 Z"
+        fill="#FFFFFF" opacity="0.22"/>
+
+  <!-- Monitoring pulse line across the droplet -->
+  <polyline points="52,90 64,90 70,72 80,108 90,90 108,90"
+            fill="none" stroke="#FFFFFF" stroke-width="4"
+            stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Wave at the base -->
+  <path d="M40 112 C54 104 62 122 80 112 C98 102 106 122 120 112 L120 124 C106 134 98 116 80 124 C62 132 54 116 40 124 Z"
+        fill="url(#wbWave)" opacity="0.92"/>
+</svg>

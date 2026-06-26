@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Water Monitoring">
+  <defs>
+    <linearGradient id="wmDrop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"  stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#2C7BE5"/>
+      <stop offset="100%" stop-color="#1E5FB8"/>
+    </linearGradient>
+    <linearGradient id="wmWave" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"  stop-color="#5FE3DE"/>
+      <stop offset="100%" stop-color="#27BCFD"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#wmDrop)"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+  <path d="M32 13 C32 13 21 27 21 36 a11 11 0 0 0 22 0 C43 27 32 13 32 13 Z" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M32 19 C28 26 26 31 28 37 C30 31 33 27 37 24 C35.5 22 33.5 20.5 32 19 Z" fill="url(#wmDrop)" opacity="0.22"/>
+  <polyline points="22,37 27,37 30,30 34,43 37,37 43,37" fill="none" stroke="#2C7BE5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 46 C22 42 26 50 32 46 C38 42 42 50 48 46 L48 52 C42 56 38 48 32 52 C26 56 22 48 16 52 Z" fill="url(#wmWave)" opacity="0.9"/>
+</svg>

@@ -1,0 +1,376 @@
+<section id="dashMain" class="page active">
+
+  <!-- Hidden compat stubs -->
+  <div id="alertBox" class="alert-bar hidden" style="display:none !important;">
+    <div class="alert-bar-text"></div>
+    <button class="btn-ai-recommend" onclick="openAIRecommendModal()"></button>
+  </div>
+  <div style="display:none;"><span id="estimatedBill"></span></div>
+  <div style="display:none;" id="dashRecoPanel"><div id="dashRecoContent"></div></div>
+
+  <!-- ─── 6-card KPI grid (Falcon style) ────────────────────
+       Row 1: Today's Usage · Total This Month · Latest Reading
+       Row 2: Average Daily · Above Average  · Devices Online
+       Each card has a label, big value, sub-text, and an inline
+       visual (sparkline / donut / proportion ring) on the right.
+  ─────────────────────────────────────────────────────────── -->
+  <div class="kpi-row kpi-row-6">
+    <!-- 1. Today's Usage — 7-day mini bar chart -->
+    <div class="kpi-card kpi-card-blue">
+      <div class="kpi-card-top"><div class="kpi-label">Today's Usage</div></div>
+      <div class="kpi-flex">
+        <div class="kpi-flex-text">
+          <div class="kpi-value" id="dailyConsumption">0.000 m³</div>
+          <div class="kpi-sub" id="dailyLiters" style="display:none;">0 L today</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Total This Month — running-total area chart -->
+    <div class="kpi-card kpi-card-gold">
+      <div class="kpi-card-top"><div class="kpi-label">Total This Month</div></div>
+      <div class="kpi-flex">
+        <div class="kpi-flex-text">
+          <div class="kpi-value" id="totalConsumption">0.000 m³</div>
+          <div class="kpi-sub" id="percentageChange" style="display:none;">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Latest Reading — most recent OCR value with capture timestamp -->
+    <div class="kpi-card kpi-card-cyan">
+      <div class="kpi-card-top"><div class="kpi-label">Latest Reading</div></div>
+      <div class="kpi-flex">
+        <div class="kpi-flex-text">
+          <div class="kpi-value" id="latestReadingKPI">— m³</div>
+          <div class="kpi-sub" id="latestReadingKPISub" style="display:none;">no captures yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Average Daily Use — sparkline of recent rolling average -->
+    <div class="kpi-card kpi-card-green">
+      <div class="kpi-card-top"><div class="kpi-label">Average Daily Use</div></div>
+      <div class="kpi-flex">
+        <div class="kpi-flex-text">
+          <div class="kpi-value" id="avgDailyConsumption">— m³</div>
+          <div class="kpi-sub" id="avgDailySub" style="display:none;">across recorded days</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Above Average Days — proportion ring -->
+    <div class="kpi-card kpi-card-red">
+      <div class="kpi-card-top"><div class="kpi-label">Above Average Days</div></div>
+      <div class="kpi-flex">
+        <div class="kpi-flex-text">
+          <div class="kpi-value" id="abnormalDaysCount">0 / 0 days</div>
+          <div class="kpi-sub" id="abnormalDaysSub" style="display:none;">flagged this month</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Devices Online — submeter health -->
+    <div class="kpi-card kpi-card-purple">
+      <div class="kpi-card-top"><div class="kpi-label">Devices Online</div></div>
+      <div class="kpi-flex">
+        <div class="kpi-flex-text">
+          <div class="kpi-value" id="devicesOnlineCount">0 / 0</div>
+          <div class="kpi-sub" id="devicesOnlineSub" style="display:none;">submeters reporting</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* ── Centered single-column meter stage ───────────────── */
+    .meter-stage-card {
+      background:var(--card); border:1px solid var(--card-border);
+      border-radius:var(--radius); padding:20px 18px;
+      margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,0.18);
+    }
+    .meter-stage {
+      display:flex; flex-direction:column; align-items:center;
+      max-width:520px; margin:0 auto;        /* constrain so it isn't lost in a wide card */
+    }
+    .meter-ring-wrap { display:flex; align-items:center; justify-content:center; }
+    .meter-ring-outer {
+      position:relative; width:280px; height:280px; border-radius:50%;
+      background:conic-gradient(from 200deg,
+                  var(--accent-glow),
+                  rgba(44,123,229,0.05) 40%,
+                  rgba(39,188,253,0.08) 70%,
+                  var(--accent-glow));
+      box-shadow:0 8px 30px rgba(0,0,0,0.22);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .meter-ring-outer::before { content:''; position:absolute; inset:5px; border-radius:50%;
+                                border:2px solid rgba(44,123,229,0.18); pointer-events:none; }
+    .meter-ring-outer::after  { content:''; position:absolute; inset:13px; border-radius:50%;
+                                border:1px solid rgba(44,123,229,0.10); pointer-events:none; }
+    .meter-ring-inner {
+      width:248px; height:248px; border-radius:50%; overflow:hidden; position:relative;
+      border:2px solid rgba(44,123,229,0.26);
+      box-shadow:inset 0 0 24px rgba(0,0,0,0.16);
+      background:var(--bg2);
+    }
+    .meter-ring-inner img {
+      width:100%; height:100%; object-fit:cover; object-position:center;
+      display:block; transition:opacity .4s;
+    }
+    .meter-ring-inner .ph {
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      flex-direction:column; color:var(--text-muted); font-size:13px; text-align:center;
+      padding:24px; font-family:var(--font-mono); gap:8px; letter-spacing:.5px;
+    }
+    .meter-badge {
+      position:absolute; bottom:18px; left:50%; transform:translateX(-50%); z-index:2;
+      background:var(--card); border:1.5px solid rgba(44,123,229,0.30);
+      border-radius:24px; padding:7px 22px; backdrop-filter:blur(14px);
+      box-shadow:0 4px 16px rgba(0,0,0,0.22); white-space:nowrap;
+      display:flex; align-items:center; gap:8px;
+    }
+    .meter-badge-val  { font-family:var(--font-mono); font-size:22px; font-weight:800; color:var(--accent); letter-spacing:1.2px; }
+    .meter-badge-unit { font-size:12px; color:var(--text-muted); font-weight:600; }
+
+    /* Capture time — top-left overlay */
+    .meter-cap-ts {
+      position:absolute; top:14px; left:14px; z-index:2;
+      font-family:var(--font-mono); font-size:10px; color:rgba(255,255,255,0.78);
+      background:rgba(0,0,0,0.50); padding:5px 11px; border-radius:12px;
+      line-height:1.2; text-align:center;
+    }
+
+    @keyframes ring-glow { 0%,100%{box-shadow:0 8px 30px rgba(44,123,229,0.10);}
+                           50%   {box-shadow:0 8px 44px rgba(44,123,229,0.26);} }
+    .meter-ring-outer.glow { animation:ring-glow 3.5s ease-in-out infinite; }
+    @keyframes img-pop { from{opacity:0;transform:scale(.97)} to{opacity:1;transform:scale(1)} }
+    .meter-ring-inner img.new-frame { animation:img-pop .4s ease-out forwards; }
+    @media(max-width:600px) {
+      .meter-ring-outer { width:232px; height:232px; }
+      .meter-ring-inner { width:204px; height:204px; }
+    }
+
+    .capture-tag {
+      display:inline-flex; align-items:center; gap:8px;
+      margin-top:16px; padding:8px 16px;
+      background:var(--bg2); border:1px solid var(--card-border);
+      border-radius:20px; font-family:var(--font-mono); font-size:12px;
+      color:var(--text-muted);
+    }
+    .capture-tag .dot { width:8px; height:8px; border-radius:50%; background:var(--text-muted); }
+    .capture-tag.online  .dot { background:var(--accent); box-shadow:0 0 8px var(--accent-glow); }
+    .capture-tag.offline .dot { background:var(--red); }
+  </style>
+
+  <!-- ── METER STAGE: big NEXT heading + centered ring ─────── -->
+  <div class="meter-stage-card">
+    <div class="meter-stage">
+      <!-- Big "NEXT" heading above the ring -->
+      <div class="next-capture-heading">
+        <div class="nc-label">Next Capture</div>
+        <div class="nc-time" id="ncTime">—</div>
+        <div class="nc-sub" id="ncSub" style="display:none;">Auto-capture every 8 hours · Philippine Standard Time</div>
+      </div>
+
+      <!-- Ring with the latest ESP32 image -->
+      <div class="meter-ring-wrap">
+        <div class="meter-ring-outer glow" id="submeter3dRing">
+          <div class="meter-ring-inner">
+            <img id="captureImg" alt="Meter capture" style="display:none;"/>
+            <!-- Placeholder is centered SVG + tiny label; no long text inside the circle -->
+            <div id="capturePlaceholder" class="ph">
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color:var(--text-muted);opacity:.65;">
+                <rect x="3" y="6" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="12" cy="12.5" r="3.6" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M8 6l1.5-2h5L16 6" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+              <span style="font-size:12px;letter-spacing:.4px;">No capture yet</span>
+            </div>
+          </div>
+          <!-- OCR reading badge -->
+          <div class="meter-badge">
+            <span class="meter-badge-val" id="meterReadingDisplay">—</span>
+            <span class="meter-badge-unit">m³</span>
+          </div>
+          <!-- (Capture timestamp overlay removed — image is shown unobstructed.) -->
+          <!-- Hidden compat (countdown chip removed — heading above the ring shows the next-capture time) -->
+          <div id="liveClockBadge" style="display:none;"><span id="liveClockText"></span></div>
+          <div id="captureCountdown" style="display:none;"><span id="countdownNum">—</span></div>
+          <div id="captureTimestampOverlay" style="display:none;"><span id="captureTimestampOverlayVal"></span></div>
+          <span id="captureTimestamp" style="display:none;"></span>
+        </div>
+      </div>
+
+      <!-- Single small status tag below the ring (replaces the old right column) -->
+      <div id="meterStatusTag" class="capture-tag">
+        <span class="dot"></span>
+        <span id="espStatusText">Checking device…</span>
+      </div>
+    </div>
+
+    <!-- Hidden compat fields kept so JS reads/writes don't error -->
+    <div style="display:none;">
+      <span id="deviceStatusDisplay"><span id="espStatusDot"></span></span>
+      <span id="aiEdgeLastValue">—</span>
+      <span id="captureTimestamp">—</span>
+      <span id="nextCaptureDisplay">—</span>
+      <span id="aiEdgeTimestamp">—</span>
+      <span id="baselineDisplay">— m³</span>
+      <span id="captureOcrBadge"></span>
+      <span id="captureOcrFallback"></span>
+      <button id="manualCaptureBtn" onclick="manualCapture(this)"></button>
+    </div>
+  </div>
+
+  <!-- ── IP Modal (opened from sidebar admin controls) ── -->
+  <div id="ipModal" style="display:none;position:fixed;inset:0;z-index:99999;
+       background:rgba(0,0,0,0.55);align-items:center;justify-content:center;backdrop-filter:blur(6px);">
+    <div style="background:var(--card);border:1px solid var(--card-border);
+                border-radius:14px;padding:26px;max-width:440px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+      <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px;">Set ESP32 IP Address</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.6;">
+        Pick a submeter and enter the local IP of its ESP32 (e.g. 192.168.1.18).
+        Check your router or the Arduino Serial Monitor for the device IP.
+      </div>
+
+      <label for="ipSubmeter" style="margin-top:0;">Submeter</label>
+      <select id="ipSubmeter" style="margin-bottom:12px;">
+        <option value="1">Submeter A</option>
+      </select>
+
+      <label for="ipInputA" style="margin-top:0;">IP Address</label>
+      <input id="ipInputA" type="text" placeholder="e.g. 192.168.1.18" style="margin-bottom:6px;" autocomplete="off"/>
+      <div id="ipCurrentHint" style="font-size:12px;color:var(--text-muted);margin-bottom:14px;
+                                      font-family:var(--font-mono);">Current: —</div>
+      <input id="ipInputB" type="hidden" value=""/>
+
+      <div style="display:flex;gap:10px;">
+        <button onclick="saveIpSettings()" class="btn-primary" style="margin-top:0;flex:1;">Save IP</button>
+        <button onclick="document.getElementById('ipModal').style.display='none'"
+          style="padding:13px 22px;background:transparent;color:var(--text-muted);
+                 border:1px solid var(--card-border);border-radius:10px;cursor:pointer;
+                 font-weight:600;font-family:var(--font-ui);">Cancel</button>
+      </div>
+      <div id="ipMsg" style="margin-top:12px;font-size:13px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- ── Baseline Modal (opened from sidebar admin controls) ── -->
+  <div id="baselineModal" style="display:none;position:fixed;inset:0;z-index:99999;
+       background:rgba(0,0,0,0.75);align-items:center;justify-content:center;backdrop-filter:blur(6px);">
+    <div style="background:var(--card);border:1px solid var(--card-border);
+                border-radius:14px;padding:26px;max-width:420px;width:90%;box-shadow:0 24px 60px rgba(0,0,0,0.4);">
+      <div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:6px;">Set Baseline Reading</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;line-height:1.6;">
+        Enter the meter reading to use as the starting point. Consumption will
+        be calculated from this value onwards.
+      </div>
+      <label style="margin-top:0;">Submeter</label>
+      <select id="baselineSubmeter" style="margin-bottom:12px;">
+        <option value="1">Submeter 1</option>
+      </select>
+      <label style="margin-top:0;">Baseline Value (m³)</label>
+      <input id="baselineInput" type="number" step="0.0001" placeholder="e.g. 1.6960" style="margin-bottom:14px;"/>
+      <div style="display:flex;gap:10px;">
+        <button onclick="saveBaseline()" class="btn-primary" style="margin-top:0;flex:1;">Save Baseline</button>
+        <button onclick="document.getElementById('baselineModal').style.display='none'"
+          style="padding:13px 22px;background:transparent;color:var(--text-muted);
+                 border:1px solid var(--card-border);border-radius:10px;cursor:pointer;
+                 font-weight:700;font-family:var(--font-ui);">Cancel</button>
+      </div>
+      <div id="baselineMsg" style="margin-top:12px;font-size:13px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- Hidden compat elements -->
+  <div style="display:none;"><span id="aiEdgeRate">—</span><span id="aiEdgeFlowStatus">—</span><span id="aiEdgeError">—</span></div>
+  <div id="adminEdgeControls" style="display:none !important;"><div id="aiEdgeStatusCard"></div></div>
+  <div style="display:none;" id="cameraWrapperA"><img id="esp32StreamA" crossorigin="anonymous"/><p id="camOfflineMsgA"></p></div>
+  <div style="display:none;" id="cameraWrapperB"><img id="esp32StreamB" crossorigin="anonymous"/><p id="camOfflineMsgB"></p></div>
+  <div style="display:none;" id="ocrValueDisplayA"></div><div style="display:none;" id="ocrValueDisplayB"></div>
+  <span style="display:none;" id="camStatusA"></span><span style="display:none;" id="camStatusB"></span>
+  <button style="display:none;" id="camConnectBtnA"></button><button style="display:none;" id="camStopBtnA"></button>
+  <button style="display:none;" id="camConnectBtnB"></button><button style="display:none;" id="camStopBtnB"></button>
+  <div style="display:none;" id="camActiveLabel"></div>
+
+  <div class="section-header">
+    <div class="section-title">Consumption Overview
+      <span id="overviewSubmeterBadge" class="chart-submeter-badge">Submeter A</span>
+    </div>
+  </div>
+
+  <!-- Latest reading status row -->
+  <div id="latestReadingRow"
+       style="display:none;align-items:center;gap:14px;padding:12px 16px;margin-bottom:12px;
+              background:linear-gradient(90deg,var(--accent-dim) 0%,transparent 100%);
+              border:1px solid rgba(45,212,191,0.28);border-radius:10px;
+              font-family:var(--font-mono);">
+    <div style="font-size:12px;color:var(--accent);font-weight:800;letter-spacing:.05em;flex-shrink:0;">
+      LATEST READING
+    </div>
+    <div style="font-size:15px;font-weight:700;color:var(--text);" id="latestReadingVal">— m³</div>
+    <div style="font-size:13px;color:var(--green);" id="latestReadingDelta">+0.000 m³</div>
+    <div style="margin-left:auto;font-size:12px;color:var(--text-muted);" id="latestReadingTime">—</div>
+  </div>
+
+  <!-- (Average / Above-Average cards moved to the top 4-KPI grid above) -->
+
+  <div style="margin-bottom:14px;">
+    <div class="chart-card">
+      <div class="chart-card-head">
+        <div class="chart-card-title">Consumption (m³)
+          <span id="chartSubmeterBadge" class="chart-submeter-badge">Submeter A</span>
+        </div>
+      </div>
+      <!-- Month navigation toolbar -->
+      <div class="chart-nav-bar" style="display:flex;align-items:center;gap:8px;
+                  margin:0 0 12px 0;flex-wrap:wrap;font-family:var(--font-mono);font-size:12px;
+                  position:relative;">
+        <button id="chartPrevMonthBtn" onclick="chartShiftMonth(-1)" title="Previous month"
+                style="background:var(--bg2);border:1px solid var(--card-border);
+                       color:var(--accent);padding:6px 12px;border-radius:7px;
+                       cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;">◄</button>
+        <button id="chartMonthLabelBtn" onclick="chartToggleMonthMenu()" title="Pick a month"
+                style="background:var(--bg2);border:1px solid var(--card-border);
+                       color:var(--text);padding:6px 16px;border-radius:7px;
+                       cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;
+                       min-width:170px;letter-spacing:.04em;">All time</button>
+        <button id="chartNextMonthBtn" onclick="chartShiftMonth(1)" title="Next month"
+                style="background:var(--bg2);border:1px solid var(--card-border);
+                       color:var(--accent);padding:6px 12px;border-radius:7px;
+                       cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;">►</button>
+        <span id="chartMonthMenu"
+              style="display:none;position:absolute;background:var(--card);
+                     border:1px solid var(--card-border);border-radius:8px;
+                     padding:6px;top:36px;left:48px;z-index:50;
+                     max-height:240px;overflow-y:auto;min-width:170px;
+                     box-shadow:0 12px 30px rgba(0,0,0,0.4);"></span>
+      </div>
+      <!-- Color legend -->
+      <div style="display:flex;gap:18px;font-family:var(--font-mono);font-size:12px;
+                  color:var(--text-muted);margin:4px 0 12px 0;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:14px;height:10px;background:rgba(45,212,191,0.55);border:2px solid var(--accent);border-radius:3px;display:inline-block;"></span>
+          Normal
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:14px;height:10px;background:rgba(248,113,113,0.65);border:2px solid #F87171;border-radius:3px;display:inline-block;"></span>
+          Above average
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:18px;height:2px;background:#F59E0B;display:inline-block;"></span>
+          Average line
+        </span>
+      </div>
+      <!-- Scrollable wrapper: when there are many daily bars (multi-month / all-time)
+           the canvas keeps its per-bar pixel width and the wrapper scrolls
+           horizontally so each day stays legible. _chartRefreshView() sets
+           consumptionChart.canvas.style.minWidth dynamically. -->
+      <div class="chart-scroll" id="consumptionChartScroll">
+        <canvas id="consumptionChart" height="100"></canvas>
+      </div>
+    </div>
+  </div>
+  <div style="display:none;"><canvas id="leakChart"></canvas></div>
+</section>

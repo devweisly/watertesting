@@ -1,0 +1,102 @@
+<!-- ════════════════════════════════════════════════════
+     PAGE: REGISTER
+════════════════════════════════════════════════════ -->
+<div id="registerPage" class="app-page">
+  <div class="auth-shell">
+    <span class="auth-blob-3" aria-hidden="true"></span>
+    <header class="auth-topbar">
+      <div class="auth-brand">
+        <img src="/static/img/logo-mark.svg" alt="Water Monitoring" class="auth-brand-mark"/>
+        <div>
+          <div class="auth-brand-name">WATER MONITORING</div>
+          <div class="auth-brand-sub">Water Monitoring</div>
+        </div>
+      </div>
+      <div class="theme-picker theme-picker-on-glass" id="registerThemePicker">
+          <button class="theme-picker-btn" onclick="toggleThemePicker(event)"
+                  title="Theme: Light, Dark, or Auto" aria-haspopup="true" aria-expanded="false">
+            <svg class="tp-icon tp-icon-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.6" y1="4.6" x2="6" y2="6"/><line x1="18" y1="18" x2="19.4" y2="19.4"/><line x1="4.6" y1="19.4" x2="6" y2="18"/><line x1="18" y1="6" x2="19.4" y2="4.6"/></svg>
+            <svg class="tp-icon tp-icon-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <svg class="tp-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="theme-picker-menu" role="menu">
+            <button data-theme-choice="light" onclick="setThemeMode('light')" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
+              <span>Light</span>
+              <svg class="tp-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+            </button>
+            <button data-theme-choice="dark" onclick="setThemeMode('dark')" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+              <span>Dark</span>
+              <svg class="tp-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+            </button>
+            <button data-theme-choice="auto" onclick="setThemeMode('auto')" role="menuitem">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+              <span>Auto</span>
+              <svg class="tp-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12 10 18 20 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="auth-clock-badge" id="registerClock">--:--:--</div>
+    </header>
+    <div class="auth-center">
+      <div class="auth-card">
+        <div id="regFormContainer">
+          <div class="brand-eyebrow">Water Monitoring</div>
+          <h2>Create Account</h2>
+          <p class="subtitle">Request access to the water monitoring dashboard</p>
+          <div class="info-box" style="background:rgba(250,204,21,0.18);border-color:rgba(250,204,21,0.4);color:#FEF3C7;">
+            Your registration requires admin approval before you can log in.
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label for="regFirst">First Name</label>
+              <input type="text" id="regFirst" placeholder="First name" autocomplete="given-name"/>
+            </div>
+            <div>
+              <label for="regLast">Last Name</label>
+              <input type="text" id="regLast" placeholder="Last name" autocomplete="family-name"/>
+            </div>
+          </div>
+
+          <label for="regUser">Username</label>
+          <input type="text" id="regUser" placeholder="Choose a username" autocomplete="username"/>
+
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" placeholder="your@email.com" autocomplete="email"/>
+
+          <label for="regPass">Password</label>
+          <div class="pw-wrapper">
+            <input type="password" id="regPass" placeholder="Create a strong password" autocomplete="new-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('regPass',this)">Show</button>
+          </div>
+
+          <label for="regConfirm">Confirm Password</label>
+          <div class="pw-wrapper">
+            <input type="password" id="regConfirm" placeholder="Confirm your password" autocomplete="new-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('regConfirm',this)">Show</button>
+          </div>
+
+          <button class="btn-primary" id="regBtn" onclick="handleRegister()">Submit Registration</button>
+          <div class="auth-error" id="regError"></div>
+          <div class="spinner" id="regSpinner"><div></div><div></div><div></div></div>
+          <div style="text-align:center;margin-top:18px;font-size:14px;color:rgba(255,255,255,0.78);">
+            Already have an account?
+            <button class="link-btn" onclick="showPage('loginPage')" style="background:none;border:none;padding:0;font-size:14px;cursor:pointer;">Sign in</button>
+          </div>
+        </div>
+
+        <div class="auth-success" id="regSuccess">
+          <div class="success-title">Registration Submitted</div>
+          <div class="success-message">
+            Your account request has been sent to the administrator.<br>
+            You will be able to log in once your account is approved.<br><br>
+            <strong>Please check back later or contact your admin.</strong>
+          </div>
+          <button class="btn-outline" onclick="showPage('loginPage')">Go to Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Water Monitoring System</title>
+
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Google Fonts: Poppins (Falcon-style headings & body) + JetBrains Mono (numerics) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <!-- Apply saved theme BEFORE first paint to avoid a flash of wrong theme.
+       Supports 'light', 'dark', and 'auto' (follows the OS). -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('wm_theme');
+        var effective = t;
+        if (t === 'auto' || !t) {
+          effective = (window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        if (effective === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/css/hydratrack.css?v=20260626b">
+
+  <style>
+    .link-btn {
+      background: none; border: none; padding: 0;
+      color: var(--accent); font-size: inherit; font-family: inherit;
+      cursor: pointer; text-decoration: underline;
+    }
+    .link-btn:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- ══ PAGE: LOGIN ══ -->
+  {% include 'components/login.html' %}
+
+  <!-- ══ PAGE: REGISTER ══ -->
+  {% include 'components/register.html' %}
+
+  <!-- ══ PAGE: FORGOT PASSWORD ══ -->
+  {% include 'components/forgot_password.html' %}
+
+  <!-- ══ PAGE: RESET PASSWORD ══ -->
+  {% include 'components/reset_password.html' %}
+
+  <!-- ══ PAGE: DASHBOARD ══ -->
+  {% include 'components/dashboard.html' %}
+
+  <!-- ══ PAGE: ADMIN ══ -->
+  {% include 'components/admin.html' %}
+
+  <!-- ══ GLOBAL TOAST HOST (stacked, top-right) ══ -->
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- ══ SCRIPTS ══ -->
+  <script src="/static/js/hydratrack.js?v=20260626b"></script>
+  <script src="/static/js/esp32_panel.js?v=20260626b"></script>
+
+</body>
+</html>
